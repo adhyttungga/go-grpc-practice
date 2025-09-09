@@ -1,0 +1,116 @@
+// protocol buffers version 3
+syntax = "proto3";
+
+// path options when file generated into golang file
+option go_package = ".";
+
+// define package name or namespace
+package product;
+
+// import dependencies of protocol buffer
+import "google/protobuf/struct.proto";
+
+// Define message of protocol buffer
+// This structure Looks Like JSON
+message Meta {
+  // field named as code 
+  // with datatype as int32
+  // and tag number 1, used to match fields
+  // when serialize or deserialize the data
+  int32 code = 1;
+
+  // field named as message 
+  // with datatype as string
+  // and tag number 2, used to match fields
+  // when serialize or deserialize the data
+  string message = 2;
+  
+  // construction oneof can choose one of the field
+  oneof kind {
+    // the first field will null
+    // if the data is null
+    google.protobuf.NullValue null = 3;
+
+    // then if the data is not null
+    // will show field pagination
+    Pagination pagination = 4;
+  }
+}
+
+message Pagination {
+  int64 page = 1;
+  int64 limit = 2;
+  int64 total_page = 3;
+  int64 total_records = 4;
+}
+
+message ProductDBResponse {
+  string id = 1;
+  string name = 2;
+  int64 price = 3;
+  bool is_available = 4;
+  int64 created_at = 5;
+  string created_by = 6;
+  int64 updated_at = 7;
+  string updated_by = 8;
+}
+
+message InsertProductRequest {
+  string name = 1;
+  int64 price = 2;
+  bool is_available = 3;
+}
+
+message InsertProductResponse {
+  Meta meta = 1;
+  ProductDBResponse data = 2;
+}
+
+message GetListProductsRequest {
+  int64 page = 1;
+  int64 limit = 2;
+  string sorting = 3;
+  string direction = 4;
+  string name = 5;
+}
+
+message GetListProductsResponse {
+  Meta meta = 1;
+  repeated ProductDBResponse data = 2;
+}
+
+message GetProductByIdRequest {
+  string id = 1;
+}
+
+message GetProductByIdResponse {
+  Meta meta = 1;
+  ProductDBResponse data = 2;
+}
+
+message UpdateProductByIdRequest {
+  string id = 1;
+  bool is_available = 2;
+}
+
+message UpdateProductByIdResponse {
+  Meta meta = 1;
+  ProductDBResponse data = 2;
+}
+
+message DeleteProductByIdRequest {
+  string id = 1;
+}
+
+message DeleteProductByIdResponse {
+  Meta meta = 1;
+}
+
+// Service of gRPC provide some service method
+service ProductGapi {
+  rpc InsertProduct(InsertProductRequest) returns (InsertProductResponse) {};
+  rpc GetListProducts(GetListProductsRequest) returns (GetListProductsResponse) {};
+  rpc GetProductById(GetProductByIdRequest) returns (GetProductByIdResponse) {};
+  rpc UpdateProductById(UpdateProductByIdRequest) returns (UpdateProductByIdResponse) {};
+  rpc DeleteProductById(DeleteProductByIdRequest) returns (DeleteProductByIdResponse) {};
+}
